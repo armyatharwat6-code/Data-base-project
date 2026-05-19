@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--primary:#1a3a5c;--primary-light:#2563a8;--accent:#e8a020;
+--bg:#f0f4f8;--surface:#ffffff;--surface2:#f8fafc;
+--text:#1e293b;--text2:#64748b;--border:#e2e8f0;
+--success:#16a34a;--danger:#dc2626;--warning:#d97706;--info:#0369a1;
+--font:'Segoe UI',Tahoma,Arial,sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+.sidebar{width:230px;background:var(--primary);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+.logo{padding:20px 16px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}
+.logo i{font-size:28px;color:var(--accent)}
+.logo-text{font-size:13px;font-weight:700;line-height:1.3}
+.logo-sub{font-size:10px;opacity:.6;font-weight:400}
+nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-section{padding:6px 16px 4px;font-size:10px;text-transform:uppercase;opacity:.4;letter-spacing:.8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;transition:.15s;font-size:13px;border-left:3px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.08)}
+.nav-item.active{background:rgba(255,255,255,.12);border-left-color:var(--accent);color:var(--accent)}
+.nav-item i{font-size:18px;width:20px;flex-shrink:0}
+.user-panel{padding:12px 16px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px;font-size:12px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;color:#1a3a5c}
+.user-name{font-weight:600}
+.user-role{opacity:.55;font-size:11px}
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.page-title{font-size:18px;font-weight:700;color:var(--primary)}
+.topbar-actions{display:flex;align-items:center;gap:12px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px}
+.search-box input{border:none;background:transparent;outline:none;width:180px;color:var(--text);font-family:var(--font)}
+.search-box i{color:var(--text2);font-size:16px}
+.content{padding:24px;flex:1}
+.page{display:none}
+.page.active{display:block}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border-radius:12px;padding:16px;border:1px solid var(--border);display:flex;align-items:center;gap:14px}
+.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.stat-icon.blue{background:#dbeafe;color:#1d4ed8}
+.stat-icon.green{background:#dcfce7;color:#15803d}
+.stat-icon.amber{background:#fef3c7;color:#b45309}
+.stat-icon.red{background:#fee2e2;color:#b91c1c}
+.stat-val{font-size:24px;font-weight:700;color:var(--text);line-height:1}
+.stat-lbl{font-size:12px;color:var(--text2);margin-top:3px}
+.card{background:var(--surface);border-radius:12px;border:1px solid var(--border);overflow:hidden}
+.card-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:15px;font-weight:600;color:var(--primary)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--surface2);padding:10px 16px;text-align:left;font-weight:600;color:var(--text2);font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+td{padding:10px 16px;border-top:1px solid var(--border);color:var(--text);vertical-align:middle}
+tr:hover td{background:var(--surface2)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-success{background:#dcfce7;color:#15803d}
+.badge-danger{background:#fee2e2;color:#b91c1c}
+.badge-warning{background:#fef3c7;color:#b45309}
+.badge-info{background:#dbeafe;color:#1d4ed8}
+.badge-gray{background:#f1f5f9;color:#475569}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:.15s;font-family:var(--font)}
+.btn-primary{background:var(--primary-light);color:#fff}
+.btn-primary:hover{background:var(--primary)}
+.btn-outline{background:transparent;color:var(--primary-light);border:1px solid var(--primary-light)}
+.btn-outline:hover{background:#eff6ff}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-danger{background:#fee2e2;color:#b91c1c}
+.btn-danger:hover{background:#fecaca}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:16px;width:520px;max-width:90vw;max-height:90vh;overflow-y:auto}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:16px;font-weight:700;color:var(--primary)}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.form-group{margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:var(--font);color:var(--text);background:var(--surface);outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary-light);box-shadow:0 0 0 3px rgba(37,99,168,.1)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grade-pill{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;font-weight:700;font-size:14px}
+.grade-A{background:#dcfce7;color:#15803d}
+.grade-B{background:#dbeafe;color:#1d4ed8}
+.grade-C{background:#fef3c7;color:#b45309}
+.grade-D{background:#ffedd5;color:#c2410c}
+.grade-F{background:#fee2e2;color:#b91c1c}
+.att-bar{height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden}
+.att-fill{height:100%;border-radius:3px;background:var(--success)}
+.att-fill.warn{background:var(--warning)}
+.att-fill.danger{background:var(--danger)}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:80px;padding-top:8px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chart-bar-inner{width:100%;border-radius:4px 4px 0 0;transition:.5s;min-height:4px}
+.chart-bar-lbl{font-size:10px;color:var(--text2)}
+.chart-bar-val{font-size:10px;font-weight:700;color:var(--primary)}
+.login-overlay{position:fixed;inset:0;background:var(--primary);z-index:999;display:flex;align-items:center;justify-content:center}
+.login-card{background:var(--surface);border-radius:20px;padding:40px;width:360px;text-align:center}
+.login-logo{width:64px;height:64px;background:var(--primary);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px;color:var(--accent)}
+.login-title{font-size:20px;font-weight:700;color:var(--primary);margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.role-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.role-btn{padding:10px;border-radius:10px;border:2px solid var(--border);cursor:pointer;transition:.15s;text-align:center;font-size:12px;font-weight:600;background:var(--surface)}
+.role-btn:hover,.role-btn.selected{border-color:var(--primary-light);background:#eff6ff;color:var(--primary-light)}
+.role-btn i{display:block;font-size:24px;margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo"><i class="ti ti-school"></i></div>
+    <div class="login-title">Student Management System</div>
+    <div class="login-sub">Select your role to sign in</div>
+    <div class="role-btns">
+      <div class="role-btn selected" onclick="selectRole(this,'admin')" id="roleAdmin">
+        <i class="ti ti-shield-check"></i>Administrator
+      </div>
+      <div class="role-btn" onclick="selectRole(this,'staff')" id="roleStaff">
+        <i class="ti ti-user-check"></i>Academic Staff
+      </div>
+    </div>
+    <input type="text" id="loginUser" placeholder="Username" value="admin" style="margin-bottom:10px">
+    <input type="password" id="loginPass" placeholder="Password" value="1234" style="margin-bottom:16px">
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">
+      <i class="ti ti-login"></i> Sign In
+    </button>
+    <div style="margin-top:12px;font-size:11px;color:var(--text2)">Username: admin &nbsp;|&nbsp; Password: 1234</div>
+  </div>
+</div>
+
+<div class="sidebar">
+  <div class="logo">
+    <i class="ti ti-school"></i>
+    <div>
+      <div class="logo-text">Student Management</div>
+      <div class="logo-sub">Egyptian University</div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="ti ti-dashboard"></i> Dashboard</div>
+    <div class="nav-section">Students</div>
+    <div class="nav-item" onclick="showPage('students',this)"><i class="ti ti-users"></i> Student Records</div>
+    <div class="nav-item" onclick="showPage('enrollment',this)"><i class="ti ti-book"></i> Course Enrollment</div>
+    <div class="nav-section">Academic</div>
+    <div class="nav-item" onclick="showPage('grades',this)"><i class="ti ti-award"></i> Grades & Results</div>
+    <div class="nav-item" onclick="showPage('attendance',this)"><i class="ti ti-calendar-check"></i> Attendance</div>
+    <div class="nav-item" onclick="showPage('courses',this)"><i class="ti ti-books"></i> Courses</div>
+    <div class="nav-section">Settings</div>
+    <div class="nav-item" onclick="showPage('users',this)" id="usersNav"><i class="ti ti-settings"></i> User Management</div>
+  </nav>
+  <div class="user-panel">
+    <div class="user-avatar" id="userAv">A</div>
+    <div>
+      <div class="user-name" id="userName">Admin</div>
+      <div class="user-role" id="userRole">Administrator</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="search-box">
+        <i class="ti ti-search"></i>
+        <input type="text" placeholder="Search students..." id="globalSearch" oninput="globalSearchFn(this.value)">
+      </div>
+      <button class="btn btn-primary" onclick="openAddStudent()"><i class="ti ti-user-plus"></i> New Student</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="ti ti-users"></i></div>
+          <div><div class="stat-val" id="s-students">0</div><div class="stat-lbl">Total Students</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="ti ti-books"></i></div>
+          <div><div class="stat-val" id="s-courses">0</div><div class="stat-lbl">Courses</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><i class="ti ti-clipboard-list"></i></div>
+          <div><div class="stat-val" id="s-enrollments">0</div><div class="stat-lbl">Enrollments</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="ti ti-chart-bar"></i></div>
+          <div><div class="stat-val" id="s-avggrade">0%</div><div class="stat-lbl">Average Grade</div></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Students by Department</div></div>
+          <div style="padding:16px" id="deptChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recently Registered</div></div>
+          <table id="recentStudents"></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">At-Risk Students (Attendance &lt; 75%)</div></div>
+        <table id="atRiskTable"></table>
+      </div>
+    </div>
+
+    <!-- Students -->
+    <div class="page" id="page-students">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Student Records</div>
+          <div style="display:flex;gap:8px">
+            <select id="filterDept" onchange="renderStudents()" style="width:auto;padding:6px 10px;font-size:12px">
+              <option value="">All Departments</option>
+            </select>
+            <select id="filterYear" onchange="renderStudents()" style="width:auto;padding:6px 10px;font-size:12px">
+              <option value="">All Years</option>
+              <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Student ID</th><th>Full Name</th><th>Department</th><th>Year</th><th>Email</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="studentsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Enrollment -->
+    <div class="page" id="page-enrollment">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Enroll a Student</div></div>
+          <div style="padding:16px">
+            <div class="form-group"><label>Student</label><select id="enrStudent"></select></div>
+            <div class="form-group"><label>Course</label><select id="enrCourse"></select></div>
+            <div class="form-group"><label>Semester</label>
+              <select id="enrSem">
+                <option>2024 - Fall Semester</option>
+                <option>2024 - Spring Semester</option>
+                <option>2025 - Fall Semester</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="addEnrollment()"><i class="ti ti-plus"></i> Enroll</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">All Enrollments</div></div>
+          <table>
+            <thead><tr><th>Student</th><th>Course</th><th>Semester</th><th></th></tr></thead>
+            <tbody id="enrollmentTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grades -->
+    <div class="page" id="page-grades">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Enter Grades</div></div>
+        <div style="padding:16px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:12px;align-items:flex-end">
+          <div class="form-group" style="margin:0"><label>Student</label><select id="gradeStudent"></select></div>
+          <div class="form-group" style="margin:0"><label>Course</label><select id="gradeCourse"></select></div>
+          <div class="form-group" style="margin:0"><label>Score (out of 100)</label><input type="number" id="gradeScore" min="0" max="100" placeholder="85"></div>
+          <div class="form-group" style="margin:0"><label>Semester</label>
+            <select id="gradeSem">
+              <option>2024 - Fall Semester</option><option>2024 - Spring Semester</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="addGrade()" style="height:38px"><i class="ti ti-device-floppy"></i> Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Grade Records</div></div>
+        <table>
+          <thead><tr><th>Student</th><th>Course</th><th>Score</th><th>Grade</th><th>Semester</th><th></th></tr></thead>
+          <tbody id="gradesTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Attendance -->
+    <div class="page" id="page-attendance">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">Record Attendance</div></div>
+        <div style="padding:16px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:flex-end">
+          <div class="form-group" style="margin:0"><label>Student</label><select id="attStudent"></select></div>
+          <div class="form-group" style="margin:0"><label>Course</label><select id="attCourse"></select></div>
+          <div class="form-group" style="margin:0"><label>Status</label>
+            <select id="attStatus"><option value="Present">Present</option><option value="Absent">Absent</option><option value="Late">Late</option></select>
+          </div>
+          <button class="btn btn-primary" onclick="addAttendance()" style="height:38px"><i class="ti ti-check"></i> Record</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Attendance Summary</div></div>
+        <table>
+          <thead><tr><th>Student</th><th>Course</th><th>Present</th><th>Absent</th><th>Attendance Rate</th><th>Status</th></tr></thead>
+          <tbody id="attendanceTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Courses -->
+    <div class="page" id="page-courses">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Add New Course</div></div>
+          <div style="padding:16px">
+            <div class="form-group"><label>Course Code</label><input type="text" id="courseCode" placeholder="CS101"></div>
+            <div class="form-group"><label>Course Name</label><input type="text" id="courseName" placeholder="Introduction to Programming"></div>
+            <div class="form-group"><label>Department</label><select id="courseDept"></select></div>
+            <div class="form-group"><label>Credit Hours</label><input type="number" id="courseHours" min="1" max="6" value="3"></div>
+            <button class="btn btn-primary" onclick="addCourse()"><i class="ti ti-plus"></i> Add Course</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Course List</div></div>
+          <table>
+            <thead><tr><th>Code</th><th>Course Name</th><th>Department</th><th>Credits</th><th></th></tr></thead>
+            <tbody id="coursesTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users -->
+    <div class="page" id="page-users">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Add User</div></div>
+          <div style="padding:16px">
+            <div class="form-group"><label>Username</label><input type="text" id="newUsername" placeholder="user123"></div>
+            <div class="form-group"><label>Full Name</label><input type="text" id="newFullname" placeholder="John Smith"></div>
+            <div class="form-group"><label>Password</label><input type="password" id="newPass" placeholder="••••••"></div>
+            <div class="form-group"><label>Role</label>
+              <select id="newRole"><option value="admin">Administrator</option><option value="staff">Academic Staff</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="addUser()"><i class="ti ti-user-plus"></i> Add User</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Users</div></div>
+          <table>
+            <thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th></th></tr></thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Add/Edit Student Modal -->
+<div class="modal-overlay" id="studentModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add New Student</div>
+      <button class="btn btn-sm" onclick="closeModal('studentModal')" style="padding:4px 8px"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editStudentId">
+      <div class="form-row">
+        <div class="form-group"><label>Student ID</label><input type="text" id="sId" placeholder="2024001"></div>
+        <div class="form-group"><label>Full Name</label><input type="text" id="sName" placeholder="John Smith"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Department</label><select id="sDept"></select></div>
+        <div class="form-group"><label>Academic Year</label>
+          <select id="sYear"><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Email</label><input type="email" id="sEmail" placeholder="student@uni.edu.eg"></div>
+        <div class="form-group"><label>Phone</label><input type="text" id="sPhone" placeholder="+20 10x xxx xxxx"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Date of Birth</label><input type="date" id="sDob"></div>
+        <div class="form-group"><label>Status</label>
+          <select id="sStatus"><option>Active</option><option>Inactive</option><option>Suspended</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('studentModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStudent()"><i class="ti ti-device-floppy"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentRole='admin';
+
+const DEFAULT_DB={
+  students:[
+    {id:'2024001',name:'Mohamed Ahmed Ali',dept:'Computer Science',year:'3rd Year',email:'m.ahmed@uni.edu.eg',phone:'+20 101 234 5678',dob:'2003-05-15',status:'Active'},
+    {id:'2024002',name:'Fatma Hassan Mahmoud',dept:'Electrical Engineering',year:'2nd Year',email:'f.hassan@uni.edu.eg',phone:'+20 119 876 5432',dob:'2004-02-20',status:'Active'},
+    {id:'2024003',name:'Ahmed Abdallah Sayed',dept:'Business Administration',year:'4th Year',email:'a.abd@uni.edu.eg',phone:'+20 123 456 7890',dob:'2002-11-10',status:'Active'},
+    {id:'2024004',name:'Sara Mohamed Khaled',dept:'Computer Science',year:'1st Year',email:'s.khaled@uni.edu.eg',phone:'+20 155 678 9012',dob:'2005-07-03',status:'Active'},
+    {id:'2024005',name:'Omar Ali Hussein',dept:'Civil Engineering',year:'3rd Year',email:'o.ali@uni.edu.eg',phone:'+20 166 789 0123',dob:'2003-03-25',status:'Suspended'},
+    {id:'2024006',name:'Nour Ibrahim Saleh',dept:'Medicine',year:'2nd Year',email:'n.ibrahim@uni.edu.eg',phone:'+20 177 890 1234',dob:'2004-09-12',status:'Active'},
+  ],
+  courses:[
+    {code:'CS101',name:'Introduction to Programming',dept:'Computer Science',hours:3},
+    {code:'CS201',name:'Data Structures',dept:'Computer Science',hours:3},
+    {code:'EE101',name:'Electric Circuits',dept:'Electrical Engineering',hours:3},
+    {code:'BA201',name:'Principles of Management',dept:'Business Administration',hours:3},
+    {code:'CE101',name:'Structural Mechanics',dept:'Civil Engineering',hours:3},
+    {code:'MD101',name:'Human Anatomy',dept:'Medicine',hours:4},
+  ],
+  departments:['Computer Science','Electrical Engineering','Business Administration','Civil Engineering','Medicine'],
+  enrollments:[
+    {id:1,studentId:'2024001',courseCode:'CS101',semester:'2024 - Fall Semester'},
+    {id:2,studentId:'2024001',courseCode:'CS201',semester:'2024 - Fall Semester'},
+    {id:3,studentId:'2024002',courseCode:'EE101',semester:'2024 - Fall Semester'},
+    {id:4,studentId:'2024003',courseCode:'BA201',semester:'2024 - Fall Semester'},
+    {id:5,studentId:'2024004',courseCode:'CS101',semester:'2024 - Fall Semester'},
+    {id:6,studentId:'2024006',courseCode:'MD101',semester:'2024 - Fall Semester'},
+  ],
+  grades:[
+    {id:1,studentId:'2024001',courseCode:'CS101',score:88,semester:'2024 - Fall Semester'},
+    {id:2,studentId:'2024001',courseCode:'CS201',score:74,semester:'2024 - Fall Semester'},
+    {id:3,studentId:'2024002',courseCode:'EE101',score:91,semester:'2024 - Fall Semester'},
+    {id:4,studentId:'2024003',courseCode:'BA201',score:65,semester:'2024 - Fall Semester'},
+    {id:5,studentId:'2024006',courseCode:'MD101',score:55,semester:'2024 - Fall Semester'},
+  ],
+  attendance:[
+    {id:1,studentId:'2024001',courseCode:'CS101',status:'Present'},
+    {id:2,studentId:'2024001',courseCode:'CS101',status:'Present'},
+    {id:3,studentId:'2024001',courseCode:'CS101',status:'Absent'},
+    {id:4,studentId:'2024002',courseCode:'EE101',status:'Present'},
+    {id:5,studentId:'2024002',courseCode:'EE101',status:'Present'},
+    {id:6,studentId:'2024003',courseCode:'BA201',status:'Absent'},
+    {id:7,studentId:'2024003',courseCode:'BA201',status:'Absent'},
+    {id:8,studentId:'2024003',courseCode:'BA201',status:'Absent'},
+    {id:9,studentId:'2024004',courseCode:'CS101',status:'Present'},
+    {id:10,studentId:'2024006',courseCode:'MD101',status:'Present'},
+  ],
+  users:[
+    {username:'admin',fullname:'System Administrator',role:'admin'},
+    {username:'staff1',fullname:'Dr. Sarah Williams',role:'staff'},
+  ],
+  counters:{enr:7,grade:6,att:11}
+};
+
+function loadDB(){
+  try{
+    const saved=localStorage.getItem('sms_db');
+    if(saved){
+      const parsed=JSON.parse(saved);
+      // merge to ensure counters field exists in old saves
+      if(!parsed.counters)parsed.counters={enr:7,grade:6,att:11};
+      return parsed;
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_DB));
+}
+
+function saveDB(){
+  db.counters={enr:enrIdCounter,grade:gradeIdCounter,att:attIdCounter};
+  try{localStorage.setItem('sms_db',JSON.stringify(db));}catch(e){}
+}
+
+let db=loadDB();
+let enrIdCounter=db.counters.enr;
+let gradeIdCounter=db.counters.grade;
+let attIdCounter=db.counters.att;
+let editingStudentId=null;
+
+function gradeFromScore(s){
+  if(s>=90)return'A';if(s>=80)return'B';if(s>=70)return'C';if(s>=60)return'D';return'F';
+}
+
+function doLogin(){
+  const u=document.getElementById('loginUser').value;
+  const p=document.getElementById('loginPass').value;
+  const user=db.users.find(x=>x.username===u);
+  if(!user||p!=='1234'){alert('Invalid credentials. Please try again.');return;}
+  currentRole=user.role;
+  document.getElementById('userAv').textContent=user.fullname[0];
+  document.getElementById('userName').textContent=user.fullname;
+  document.getElementById('userRole').textContent=currentRole==='admin'?'Administrator':'Academic Staff';
+  if(currentRole!=='admin'){document.getElementById('usersNav').style.display='none';}
+  document.getElementById('loginOverlay').style.display='none';
+  init();
+}
+
+function selectRole(el,role){
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('loginUser').value=role==='admin'?'admin':'staff1';
+}
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  const titles={dashboard:'Dashboard',students:'Student Records',enrollment:'Course Enrollment',grades:'Grades & Results',attendance:'Attendance Tracking',courses:'Courses',users:'User Management'};
+  document.getElementById('pageTitle').textContent=titles[id]||id;
+  if(id==='dashboard')renderDashboard();
+  if(id==='students')renderStudents();
+  if(id==='enrollment'){populateSelects();renderEnrollments();}
+  if(id==='grades'){populateSelects();renderGrades();}
+  if(id==='attendance'){populateSelects();renderAttendance();}
+  if(id==='courses'){renderCourses();}
+  if(id==='users')renderUsers();
+}
+
+function init(){populateDeptFilters();renderDashboard();}
+
+function populateDeptFilters(){
+  const depts=db.departments;
+  ['filterDept','sDept','courseDept'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const current=el.value;
+    const first=id==='filterDept'?'<option value="">All Departments</option>':'<option value="">Select Department</option>';
+    el.innerHTML=first+depts.map(d=>`<option>${d}</option>`).join('');
+    if(current)el.value=current;
+  });
+}
+
+function populateSelects(){
+  const studOpts=db.students.map(s=>`<option value="${s.id}">${s.id} - ${s.name}</option>`).join('');
+  const courseOpts=db.courses.map(c=>`<option value="${c.code}">${c.code} - ${c.name}</option>`).join('');
+  ['enrStudent','gradeStudent','attStudent'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=studOpts;});
+  ['enrCourse','gradeCourse','attCourse'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=courseOpts;});
+}
+
+function renderDashboard(){
+  document.getElementById('s-students').textContent=db.students.length;
+  document.getElementById('s-courses').textContent=db.courses.length;
+  document.getElementById('s-enrollments').textContent=db.enrollments.length;
+  const avg=db.grades.length?Math.round(db.grades.reduce((a,g)=>a+g.score,0)/db.grades.length):0;
+  document.getElementById('s-avggrade').textContent=avg+'%';
+  const deptCounts={};
+  db.students.forEach(s=>deptCounts[s.dept]=(deptCounts[s.dept]||0)+1);
+  const max=Math.max(...Object.values(deptCounts),1);
+  const colors=['#2563a8','#16a34a','#d97706','#dc2626','#7c3aed'];
+  let chartHtml='<div class="chart-bars">';
+  Object.entries(deptCounts).forEach(([dept,cnt],i)=>{
+    const pct=Math.round(cnt/max*100);
+    const short=dept.split(' ')[0];
+    chartHtml+=`<div class="chart-bar-wrap">
+      <div class="chart-bar-val">${cnt}</div>
+      <div class="chart-bar-inner" style="height:${pct}%;background:${colors[i%colors.length]}"></div>
+      <div class="chart-bar-lbl">${short}</div>
+    </div>`;
+  });
+  chartHtml+='</div>';
+  document.getElementById('deptChart').innerHTML=chartHtml;
+  const recent=db.students.slice(-5).reverse();
+  document.getElementById('recentStudents').innerHTML=`<thead><tr><th>ID</th><th>Name</th><th>Department</th></tr></thead><tbody>`+
+    recent.map(s=>`<tr><td style="font-family:monospace;font-size:12px">${s.id}</td><td>${s.name}</td><td><span class="badge badge-info">${s.dept.split(' ')[0]}</span></td></tr>`).join('')+'</tbody>';
+  const attSummary=getAttSummary();
+  const atRisk=attSummary.filter(a=>a.pct<75);
+  const atRiskTb=document.getElementById('atRiskTable');
+  if(!atRisk.length){atRiskTb.innerHTML='<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--text2)"><i class="ti ti-check" style="font-size:32px;display:block;margin-bottom:8px;opacity:.3"></i>No at-risk students</td></tr>';return;}
+  atRiskTb.innerHTML=`<thead><tr><th>Student</th><th>Course</th><th>Attendance Rate</th><th>Status</th></tr></thead><tbody>`+
+    atRisk.map(a=>`<tr>
+      <td>${a.studentName}</td><td>${a.courseName}</td>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="att-bar" style="flex:1"><div class="att-fill danger" style="width:${a.pct}%"></div></div>
+        <span style="font-size:12px;font-weight:700;color:var(--danger)">${a.pct}%</span>
+      </div></td>
+      <td><span class="badge badge-danger">At Risk</span></td>
+    </tr>`).join('')+'</tbody>';
+}
+
+function getAttSummary(){
+  const summary={};
+  db.attendance.forEach(a=>{
+    const key=a.studentId+'|'+a.courseCode;
+    if(!summary[key])summary[key]={studentId:a.studentId,courseCode:a.courseCode,present:0,absent:0};
+    if(a.status==='Present'||a.status==='Late')summary[key].present++;
+    else summary[key].absent++;
+  });
+  return Object.values(summary).map(s=>{
+    const st=db.students.find(x=>x.id===s.studentId);
+    const co=db.courses.find(x=>x.code===s.courseCode);
+    const total=s.present+s.absent;
+    s.pct=total?Math.round(s.present/total*100):0;
+    s.studentName=st?st.name:s.studentId;
+    s.courseName=co?co.name:s.courseCode;
+    return s;
+  });
+}
+
+function renderStudents(){
+  const filter=document.getElementById('filterDept').value;
+  const yearF=document.getElementById('filterYear').value;
+  const search=document.getElementById('globalSearch').value.toLowerCase();
+  let students=db.students.filter(s=>
+    (!filter||s.dept===filter)&&
+    (!yearF||s.year===yearF)&&
+    (!search||(s.name.toLowerCase().includes(search)||s.id.includes(search)))
+  );
+  const tb=document.getElementById('studentsTable');
+  if(!students.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text2)">No students found</td></tr>';return;}
+  tb.innerHTML=students.map(s=>`<tr>
+    <td style="font-family:monospace;font-size:12px;font-weight:600">${s.id}</td>
+    <td><strong>${s.name}</strong></td>
+    <td><span class="badge badge-info">${s.dept}</span></td>
+    <td>${s.year}</td>
+    <td style="font-size:12px;color:var(--text2)">${s.email}</td>
+    <td><span class="badge ${s.status==='Active'?'badge-success':s.status==='Suspended'?'badge-danger':'badge-warning'}">${s.status}</span></td>
+    <td>
+      <button class="btn btn-sm btn-outline" onclick="editStudent('${s.id}')"><i class="ti ti-edit"></i></button>
+      <button class="btn btn-sm btn-danger" onclick="deleteStudent('${s.id}')"><i class="ti ti-trash"></i></button>
+    </td>
+  </tr>`).join('');
+}
+
+function globalSearchFn(val){
+  if(document.getElementById('page-students').classList.contains('active'))renderStudents();
+}
+
+function openAddStudent(){
+  editingStudentId=null;
+  document.getElementById('modalTitle').textContent='Add New Student';
+  document.getElementById('editStudentId').value='';
+  ['sId','sName','sEmail','sPhone','sDob'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('sId').disabled=false;
+  document.getElementById('sStatus').value='Active';
+  populateDeptFilters();
+  openModal('studentModal');
+}
+
+function editStudent(id){
+  const s=db.students.find(x=>x.id===id);if(!s)return;
+  editingStudentId=id;
+  document.getElementById('modalTitle').textContent='Edit Student Record';
+  document.getElementById('sId').value=s.id;document.getElementById('sId').disabled=true;
+  document.getElementById('sName').value=s.name;
+  document.getElementById('sEmail').value=s.email;
+  document.getElementById('sPhone').value=s.phone;
+  document.getElementById('sDob').value=s.dob;
+  document.getElementById('sStatus').value=s.status;
+  populateDeptFilters();
+  setTimeout(()=>{document.getElementById('sDept').value=s.dept;document.getElementById('sYear').value=s.year;},0);
+  openModal('studentModal');
+}
+
+function saveStudent(){
+  const id=document.getElementById('sId').value.trim();
+  const name=document.getElementById('sName').value.trim();
+  const dept=document.getElementById('sDept').value;
+  const year=document.getElementById('sYear').value;
+  const email=document.getElementById('sEmail').value.trim();
+  const phone=document.getElementById('sPhone').value.trim();
+  const dob=document.getElementById('sDob').value;
+  const status=document.getElementById('sStatus').value;
+  if(!id||!name||!dept){alert('Please fill in all required fields.');return;}
+  if(editingStudentId){
+    const s=db.students.find(x=>x.id===editingStudentId);
+    Object.assign(s,{name,dept,year,email,phone,dob,status});
+  } else {
+    if(db.students.find(x=>x.id===id)){alert('Student ID already exists.');return;}
+    db.students.push({id,name,dept,year,email,phone,dob,status});
+  }
+  document.getElementById('sId').disabled=false;
+  saveDB();
+  closeModal('studentModal');
+  renderStudents();renderDashboard();
+}
+
+function deleteStudent(id){
+  if(!confirm('Are you sure you want to delete this student?'))return;
+  db.students=db.students.filter(s=>s.id!==id);
+  saveDB();
+  renderStudents();renderDashboard();
+}
+
+function addEnrollment(){
+  const studentId=document.getElementById('enrStudent').value;
+  const courseCode=document.getElementById('enrCourse').value;
+  const semester=document.getElementById('enrSem').value;
+  if(db.enrollments.find(e=>e.studentId===studentId&&e.courseCode===courseCode&&e.semester===semester)){
+    alert('This student is already enrolled in this course.');return;
+  }
+  db.enrollments.push({id:enrIdCounter++,studentId,courseCode,semester});
+  saveDB();
+  renderEnrollments();renderDashboard();
+}
+
+function renderEnrollments(){
+  const tb=document.getElementById('enrollmentTable');
+  if(!db.enrollments.length){tb.innerHTML='<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text2)">No enrollments yet</td></tr>';return;}
+  tb.innerHTML=db.enrollments.map(e=>{
+    const s=db.students.find(x=>x.id===e.studentId);
+    const c=db.courses.find(x=>x.code===e.courseCode);
+    return`<tr>
+      <td>${s?s.name:e.studentId}</td>
+      <td>${c?c.name:e.courseCode}</td>
+      <td style="font-size:11px;color:var(--text2)">${e.semester}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteEnr(${e.id})"><i class="ti ti-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteEnr(id){db.enrollments=db.enrollments.filter(e=>e.id!==id);saveDB();renderEnrollments();renderDashboard();}
+
+function addGrade(){
+  const studentId=document.getElementById('gradeStudent').value;
+  const courseCode=document.getElementById('gradeCourse').value;
+  const score=parseInt(document.getElementById('gradeScore').value);
+  const semester=document.getElementById('gradeSem').value;
+  if(isNaN(score)||score<0||score>100){alert('Please enter a valid score between 0 and 100.');return;}
+  const existing=db.grades.findIndex(g=>g.studentId===studentId&&g.courseCode===courseCode&&g.semester===semester);
+  if(existing>=0){db.grades[existing].score=score;}
+  else db.grades.push({id:gradeIdCounter++,studentId,courseCode,score,semester});
+  saveDB();
+  renderGrades();renderDashboard();
+}
+
+function renderGrades(){
+  const tb=document.getElementById('gradesTable');
+  if(!db.grades.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text2)">No grades recorded yet</td></tr>';return;}
+  tb.innerHTML=db.grades.map(g=>{
+    const s=db.students.find(x=>x.id===g.studentId);
+    const c=db.courses.find(x=>x.code===g.courseCode);
+    const gr=gradeFromScore(g.score);
+    return`<tr>
+      <td>${s?s.name:g.studentId}</td>
+      <td>${c?c.name:g.courseCode}</td>
+      <td><strong>${g.score}</strong></td>
+      <td><span class="grade-pill grade-${gr}">${gr}</span></td>
+      <td style="font-size:11px;color:var(--text2)">${g.semester}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteGrade(${g.id})"><i class="ti ti-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteGrade(id){db.grades=db.grades.filter(g=>g.id!==id);saveDB();renderGrades();renderDashboard();}
+
+function addAttendance(){
+  const studentId=document.getElementById('attStudent').value;
+  const courseCode=document.getElementById('attCourse').value;
+  const status=document.getElementById('attStatus').value;
+  db.attendance.push({id:attIdCounter++,studentId,courseCode,status});
+  saveDB();
+  renderAttendance();renderDashboard();
+}
+
+function renderAttendance(){
+  const summary=getAttSummary();
+  const tb=document.getElementById('attendanceTable');
+  if(!summary.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text2)">No attendance records yet</td></tr>';return;}
+  tb.innerHTML=summary.map(a=>{
+    const dangerCls=a.pct<60?'danger':a.pct<75?'warn':'';
+    const badge=a.pct>=75?'badge-success':a.pct>=60?'badge-warning':'badge-danger';
+    const label=a.pct>=75?'Regular':a.pct>=60?'Warning':'At Risk';
+    return`<tr>
+      <td>${a.studentName}</td>
+      <td>${a.courseName}</td>
+      <td style="color:var(--success);font-weight:600">${a.present}</td>
+      <td style="color:var(--danger);font-weight:600">${a.absent}</td>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="att-bar" style="width:80px"><div class="att-fill ${dangerCls}" style="width:${a.pct}%"></div></div>
+        <span style="font-size:12px;font-weight:700">${a.pct}%</span>
+      </div></td>
+      <td><span class="badge ${badge}">${label}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function addCourse(){
+  const code=document.getElementById('courseCode').value.trim();
+  const name=document.getElementById('courseName').value.trim();
+  const dept=document.getElementById('courseDept').value;
+  const hours=parseInt(document.getElementById('courseHours').value);
+  if(!code||!name||!dept){alert('Please fill in all fields.');return;}
+  if(db.courses.find(c=>c.code===code)){alert('Course code already exists.');return;}
+  db.courses.push({code,name,dept,hours});
+  ['courseCode','courseName'].forEach(id=>document.getElementById(id).value='');
+  saveDB();
+  renderCourses();renderDashboard();
+}
+
+function renderCourses(){
+  populateDeptFilters();
+  const tb=document.getElementById('coursesTable');
+  tb.innerHTML=db.courses.map(c=>`<tr>
+    <td style="font-family:monospace;font-weight:700;font-size:12px">${c.code}</td>
+    <td>${c.name}</td>
+    <td><span class="badge badge-info">${c.dept}</span></td>
+    <td style="text-align:center">${c.hours}</td>
+    <td><button class="btn btn-sm btn-danger" onclick="deleteCourse('${c.code}')"><i class="ti ti-trash"></i></button></td>
+  </tr>`).join('');
+}
+
+function deleteCourse(code){db.courses=db.courses.filter(c=>c.code!==code);saveDB();renderCourses();}
+
+function addUser(){
+  const username=document.getElementById('newUsername').value.trim();
+  const fullname=document.getElementById('newFullname').value.trim();
+  const role=document.getElementById('newRole').value;
+  if(!username||!fullname){alert('Please fill in all fields.');return;}
+  if(db.users.find(u=>u.username===username)){alert('Username already exists.');return;}
+  db.users.push({username,fullname,role});
+  ['newUsername','newFullname','newPass'].forEach(id=>document.getElementById(id).value='');
+  saveDB();
+  renderUsers();
+}
+
+function renderUsers(){
+  const tb=document.getElementById('usersTable');
+  tb.innerHTML=db.users.map(u=>`<tr>
+    <td style="font-family:monospace;font-size:12px">${u.username}</td>
+    <td>${u.fullname}</td>
+    <td><span class="badge ${u.role==='admin'?'badge-danger':'badge-info'}">${u.role==='admin'?'Admin':'Staff'}</span></td>
+    <td><button class="btn btn-sm btn-danger" onclick="deleteUser('${u.username}')"><i class="ti ti-trash"></i></button></td>
+  </tr>`).join('');
+}
+
+function deleteUser(u){
+  if(u==='admin'){alert('Cannot delete the main admin account.');return;}
+  db.users=db.users.filter(x=>x.username!==u);saveDB();renderUsers();
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+</script>
+</body>
+</html>
